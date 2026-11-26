@@ -146,6 +146,9 @@ How do you audit old backup files?”
 
  $ find /home/user/backups -type f -mtime +15 -ls
 
+# Find files larger than 1 GB
+find /var -type f -size +1G
+
 --------------------------------------------------
  | Syntax      | Meaning                          |
 | ----------- | --------------------------------- |

@@ -346,7 +346,7 @@ Over the course of my career, I’ve worked extensively across AWS and Azure env
 
 In my current role, I work across the delivery lifecycle — from infrastructure provisioning and pipeline development to deployment, monitoring, troubleshooting and production support. I’ve automated more than 20 environments using Terraform and Ansible, reduced build and deployment time by around 50% across three development teams, and improved deployment reliability by reducing deployment failures by around 40%.
 
-In my current role, I’m also involved in administering GitHub Enterprise, managing access and security policies, supporting self-hosted GitHub Actions runners across Linux and Windows, and building automation using Ansible and Python. Alongside this, I work closely with cross-functional teams such as development, infrastructure, security, and application teams to improve deployment processes and resolve production issues.
+# In my current role, I’m also involved in administering GitHub Enterprise, managing access and security policies, supporting self-hosted GitHub Actions runners across Linux and Windows, and building automation using Ansible and Python. Alongside this, I work closely with cross-functional teams such as development, infrastructure, security, and application teams to improve deployment processes and resolve production issues.
 
 On the CI/CD side, I’ve designed and maintained end-to-end pipelines using GitHub Actions, Jenkins, and ArgoCD, enabling automated build, test, and deployment for microservices. I use Helm charts to standardize deployments and reduce configuration complexity, which has significantly improved deployment speed and reliability.
 

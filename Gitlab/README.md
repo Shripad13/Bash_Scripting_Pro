@@ -617,3 +617,21 @@ workflow:
       when: never
     # Otherwise, run the pipeline normally
     - when: always
+
+
+# Approach 1
+Step 1: Configure .gitlab-ci.yml
+
+If you only care about protecting a specific deployment job, add resource_group to that job. To lock the entire pipeline from start to finish, assign the same resource_group to every job in your pipeline (or apply it globally via default:):
+
+default:
+  resource_group: single-pipeline-lock
+
+
+# Approach 2: Dedicated Runner with concurrency = 1
+
+If you self-host your runners, you can restrict concurrency at the infrastructure level:
+1. Register a dedicated project runner with a specific tag (e.g., sequential-runner).
+2. Open the runner's config.toml file and set concurrent = 1 at the top level (and limit = 1 under [[runners]]).
+3. Tag all jobs in your .gitlab-ci.yml with sequential-runner.
+Trade-off: Unlike resource_group (which queues jobs natively in GitLab), this limits you to a single runner process, which prevents parallel jobs inside the same pipeline from running simultaneously  

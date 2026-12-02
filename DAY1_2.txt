@@ -16,6 +16,7 @@ Automation - Adv - https://app.pluralsight.com/channels/details/2fe553a1-473d-4b
  
  
  
+ 
 For OS Automation use - Bash scripting
 For Applications automation use - Python, Java, Nodejs
 
@@ -63,12 +64,19 @@ ssh-copy-id username@IP
 Below command for creating pub key from pvt key
 ssh-keygen -y -f ~/.ssh/id_rsa > ~/.ssh/id_rsa.pub
 
+
+# TO generate Open SSH key (pvt key) command - ssh-keygen
+
+## To generate RSA Private key command
+ssh-keygen -p -m PEM -f /apps/fileman_ops/.ssh/id_rsa
+
 ########################
 ssh-copy-id -i /apps/resources/.ssh/id_rsa.pub username@IP
 ex- 
 for server in 10.190.96.242 10.190.96.243; do ssh-copy-id -i /apps/resources/.ssh/id_rsa.pub ngcs@$server; done
 
-
+for user in ngcs ngcs_rpt pie ap_frm resources ; do ssh-copy-id "$user@10.4.11.123"; done
+for user in ngcs ngcs_rpt pie ap_frm resources ; do ssh-copy-id "$user@10.95.213.4"; done
 ####################3 To check Core, Memory, Storage ########################
 CPU count - 
 lscpu | grep "^CPU(s):"
@@ -90,6 +98,7 @@ df -h --total | grep total
 du -sh * | sort -rh | head -n 10
 
 du -sch *
+du -sch * 2>/dev/null       #Ignore any std error 
 
 lsof /apps | grep -i dele
 df -hPT /apps
@@ -97,24 +106,75 @@ df -hPT /apps
 
 top -c
 top -h
-
+											
 Check Running Processes
 ps  aux --sort=%cpu | head -10
 
 
+# To check which process consuming high Memory & CPU
+
+ ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%mem | head -5
+
+############### Network File System (NFS) ##############
+
+An NFS mount point in a DB server refers to a directory on the database server where a remote filesystem (hosted on an NFS server) is mounted so the DB server can access files over the NETWORK as if they were local.
+
+It allows one server (the NFS server/storage) to share a directory or filesystem over a NETWORK.
+
+Steps -
+1. Install NFS package (yum install nfs-utils rpcbind). & restart NFS service. 
+2. Create an directory for sharing 
+3. Modify /etc/exports file  - In that allow client IP
+4. exportfs -rv - to load the above file
+5. stop the firewall.d service 
+6. showmount -e <iP of server side>
+7. mount the NFS on client server -
+   mount <IP-server>:/server_side_path   /client_side_path
+
+
+
+💡 Why DB servers use NFS mount points
+
+Backups → storing DB backups on shared network storage
+Archive logs → placing logs on NFS for replication/HA
+Shared storage for clusters (e.g., Oracle RAC with some configurations)
+Data file sharing (rare and risky unless DB supports it)
+
+✅ 1. How OracleClient Communicates with the Database
+
+When you run a SQL script from an application server using OracleClient (SQL*Plus, ODP.NET, JDBC, or any Oracle tool), this is what happens:
+
+Step-by-step flow
+
+Your script is read by OracleClient on the application server.
+
+OracleClient connects to the Oracle Listener on the DB server (port 1521).
+
+The Listener hands the connection to an Oracle Server Process.
+
+OracleClient sends SQL commands over the network.
+
+Oracle executes those commands inside the database instance.
+
+
+#### MAIl Command
+echo "This is a test email from the Linux terminal." | mail -s "Test Email" Shripad.Maddi@accelya.com 
+-r address -s SUBJECT
 
 ##########
- Free Memory : Free memory refers to the memory that is not being used at all by the system. It is the memory that is completely unused and available for use by programs or processes.
- Free Memory : The completely unused memory.
+ Available Memory : Available memory refers to the memory that is not being used at all by the system. It is the memory that is completely unused and available for use by programs or processes.
+ Available Memory : The completely unused memory.
 
- Available Memory : The memory that is free or can be quickly reclaimed from the cache or buffers for use by new processes.
- Available memory is the memory that is free or can be quickly reclaimed from other processes or cached data (i.e., the memory that can be used by new processes without swapping).
+ Free Memory : The memory that is free or can be quickly reclaimed from the cache or buffers for use by new processes.
+ Free memory is the memory that is free or can be quickly reclaimed from other processes or cached data (i.e., the memory that can be used by new processes without swapping).
 
 total: Total amount of RAM available on the system.
 
 used: Memory that is actively used by processes, including memory used by the cache.
 
-free: Memory that is completely unused.
+swap Memory - Extension of primary Memory / Its a temporary Memory
+Swap Memory most of the times used by legacy systems
+ 
 
 shared: Memory that is shared between processes.
 
@@ -188,6 +248,10 @@ netstat -anp|grep <port no.>
  
  netstat -anp |grep  :8033
 
+Below command to check whether which all connections established from your local machine
+RUn from cmd
+netstat -nta
+
 md5 checksum command Apply only on Jar & war files
 
 [ngcs_cra@ssm2sknpasky02 upload]$ md5sum wat-web-9.2-10-weblogic.war
@@ -224,7 +288,10 @@ du -Ph
    
    
 tar -exclude={*.log*,*.out,*nohup*} -cvzf Skychain_M1.tar.zip *
+tar -exclude={*.log*,*.out,*nohup*} -cvzf Skychain_M1.tar.zip upload
    
+tar -exclude={*.log*,*.out,*nohup*} -xvzf Skychain_M1.tar.zip 
+
    
 ################### CHeck the history with timestamp ########################
    
@@ -300,6 +367,14 @@ curl <URL> | grep ERROR
 curl -X GET https://dummyapi.online/api/movies
 
 curl -X GET https://dummyapi.online/api/movies | jq
+
+To download the content from URL 
+curl -O https://url 
+
+Mainly Curl is to check the content from internet but also has the capability to download from the internet
+
+wget also used for downloading from URL.
+
 
 
 
@@ -604,6 +679,9 @@ route show gateway
 20. netstat -nta 
 run in cmd to check which IP addresses are listening on ur system 
 
+
+To check the which ports are exposed to internet - https://ping.eu/port-chk/
+
 ############################################################################################
 
  awk '{print $1, $2, $4}' app.log
@@ -687,6 +765,11 @@ jar -tvf <ear name> | grep <specific file name>
 
 To find specific things in files
  grep -i url AGL-*.xml
+ 
+ 
+To update the path or specific word in file -
+ sed -i 's|/home/ngcsops/|/apps/ngcsops/|g' *.sh
+grep -ril "coayop" * | xargs -r sed -i 's/coayop/SCAY03PD/g'
 
 ###################################################################
 
@@ -732,17 +815,7 @@ Must CHeck Github Repositories for DevOps -
 https://github.com/bregman-arie/devops-exercises
 https://github.com/trimstray/the-book-of-secret-knowledge
 https://github.com/joseadanof/awesome-cloudnative-trainings/
-
-
-
-################## GIT #####################
-$ git pull --rebase
-means:
-"Fetch the latest changes from the remote branch, and then rebase my local changes on top of them."
-Instead of merging, it re-applies your local commits on top of the fetched changes, resulting in a cleaner, linear history.
- 
-
-########################### ###########################  
+https://github.com/search?q=shell+script&type=repositories
 
 
 # egrep foo
@@ -949,5 +1022,39 @@ $$: This is a special variable in shell scripting that holds the process ID (PID
 
 
 
+The forward proxy hides the client’s identity and controls outgoing traffic, while the reverse proxy hides the backend’s identity and controls incoming traffic.
+
+Forward Proxy = Client → Proxy → Server.
+
+Reverse Proxy = Client → Proxy → Backend Server.
 
 
+Use Cases in Real-World Systems:
+
+Forward Proxy:
+Employee Internet Control: An organization might use a forward proxy to block access to specific sites or track employee internet usage.
+
+Reverse Proxy:
+Distributed Systems: Websites like Netflix use reverse proxies to route requests to different servers for handling user requests, scaling seamlessly during peak traffic.
+
+
+
+grep -ril "10.95.52.54" | xargs sed -i 's/10.95.52.54/10.95.52.72/g'
+
+ps -ef | grep offerManagedServer1 | grep -v grep | awk '{print $2}'
+ps -ef | grep apapOfrManagedServer1 | grep -v grep | grep -v ngcs_trg
+jmap -dump:format=b,file=/apps/ngcs/tmp/new/apapOfrManagedServer1_Heap.hprof 4175418
+
+
+netstat -tunlp |grep LISTEN |grep java |grep 10.4.67.171
+
+ ps -elf|grep ngcsops | nl
+ 
+  lsof -iTCP -nP |grep  ESTABLISHED |grep ':22'
+
+  
+On a recent distro :  du -sh /tmp/* | sort -h
+
+
+du -sc * .[^.]* | sort -n 
+du -h /tmp/ && ls -lrth
